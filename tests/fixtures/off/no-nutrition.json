@@ -1,0 +1,15 @@
+{
+ "code": "5000295152212",
+ "status": 1,
+ "product": {
+  "code": "5000295152212",
+  "product_name": "Cathedral City",
+  "brands": "Cathedral City",
+  "countries_tags": [
+   "en:united-states"
+  ],
+  "nutrition_data_per": "100g",
+  "completeness": 0.36,
+  "nutriments": {}
+ }
+}

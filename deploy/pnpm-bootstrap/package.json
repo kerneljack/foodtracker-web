@@ -1,0 +1,6 @@
+{
+  "name": "pnpm-bootstrap",
+  "private": true,
+  "description": "Installs exactly the pnpm that package.json names, checked against package-lock.json (tests/deploy/pnpm-bootstrap.test.ts compares every hash with pnpm-lock.yaml).",
+  "dependencies": { "pnpm": "12.9.1" }
+}

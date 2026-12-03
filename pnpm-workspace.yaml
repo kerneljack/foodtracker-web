@@ -1,0 +1,26 @@
+# pnpm settings (pnpm 12). Supply-chain hardening — see CLAUDE.md "Dependency policy"
+# and docs/adr/0009-web-version.md. Setting names verified against pnpm.io/settings on 2026-10-11.
+
+# Refuse to install any version published less than 7 days ago (value is in minutes).
+minimumReleaseAge: 10080
+# Fail resolution instead of falling back to a too-new version.
+minimumReleaseAgeStrict: true
+
+# Fail the install if any dependency has a build/install script that hasn't been
+# explicitly allowed or denied below. (Scripts never run unless listed as true.)
+strictDepBuilds: true
+allowBuilds:
+  # esbuild (an optional peer of Vite that pnpm installs anyway) gets its binary from platform-specific optional
+  # packages; its postinstall script is only an optimisation. Denied explicitly.
+  esbuild: false
+  # protobufjs (a dependency of onnxruntime-web, used by the label-scan OCR) has a postinstall script that only serves
+  # its command-line tool, which nothing here uses. Denied explicitly, so the install neither runs it nor fails.
+  protobufjs: false
+
+# Only direct dependencies may come from git/tarball URLs.
+blockExoticSubdeps: true
+# Fail if a package's publish-trust level drops versus its earlier releases.
+trustPolicy: no-downgrade
+
+# Exact versions in package.json (no ^ or ~).
+savePrefix: ''

@@ -1,0 +1,22 @@
+# Installs the DOCKER-USER rules (scripts/firewall.sh) after Docker is up, and again whenever Docker
+# restarts (PartOf), so they survive reboots and Docker restarts.
+#
+# This is a TEMPLATE: @FIREWALL@ is replaced, when it is installed, by a ROOT-OWNED copy of scripts/firewall.sh
+# (/usr/local/sbin/foodtracker-firewall). The service runs as root, so it never runs a file from the checkout, which ordinary users can
+# change (independent audit 2026-12-01). Re-run the installer after changing scripts/firewall.sh. Do not copy this file by hand; run:
+#
+#   sudo scripts/install-units.sh firewall          # reads GATEWAY_IP (and APP_PORT) from .env, or give --gateway 192.168.1.10
+[Unit]
+Description=FoodTracker firewall rules (DOCKER-USER)
+After=docker.service network-online.target
+Requires=docker.service
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=@FIREWALL@ apply
+ExecStop=@FIREWALL@ remove
+
+[Install]
+WantedBy=multi-user.target

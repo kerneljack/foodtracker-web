@@ -1,0 +1,20 @@
+{
+ "code": "5000000000016",
+ "status": 1,
+ "product": {
+  "code": "5000000000016",
+  "product_name": "Test entry",
+  "brands": "Brand",
+  "countries_tags": [
+   "en:united-kingdom"
+  ],
+  "nutrition_data_per": "100g",
+  "completeness": 0.5,
+  "nutriments": {
+   "fat_100g": 1,
+   "carbohydrates_100g": 9,
+   "sugars_100g": 12,
+   "proteins_100g": 2
+  }
+ }
+}

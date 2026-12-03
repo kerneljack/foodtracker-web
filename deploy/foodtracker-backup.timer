@@ -1,0 +1,11 @@
+# Nightly at 03:15 (and at once on boot if the Pi was off at that time).
+[Unit]
+Description=Nightly FoodTracker database backup
+
+[Timer]
+OnCalendar=*-*-* 03:15:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,43 @@
+{
+  "name": "foodtracker-web",
+  "version": "0.0.1",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24.21.0 <25"
+  },
+  "packageManager": "pnpm@12.9.1",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "start": "node src/server/main.ts",
+    "admin": "node src/server/cli.ts",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.domain.json && tsc -p tsconfig.server.json && tsc -p tsconfig.client.json && tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "test:e2e": "vite build && playwright test",
+    "audit:deps": "node scripts/qa/audit.mjs",
+    "audit:provenance": "node scripts/qa/provenance.mjs"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.11",
+    "better-sqlite3": "13.2.0",
+    "drizzle-orm": "0.45.3",
+    "hono": "4.13.21"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "24.19.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.1",
+    "onnxruntime-web": "1.30.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-router": "8.5.2",
+    "typescript": "7.0.2",
+    "vite": "8.3.4",
+    "vitest": "5.0.3"
+  }
+}

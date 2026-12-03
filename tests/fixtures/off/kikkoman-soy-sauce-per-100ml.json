@@ -1,0 +1,24 @@
+{
+ "code": "49645309",
+ "status": 1,
+ "product": {
+  "code": "49645309",
+  "product_name": "Kikkoman Soy Sauce",
+  "brands": "Kikkoman",
+  "countries_tags": [
+   "en:united-kingdom"
+  ],
+  "nutrition_data_per": "100ml",
+  "completeness": 0.85,
+  "nutriments": {
+   "energy-kcal_100g": 61,
+   "fat_100g": 0,
+   "carbohydrates_100g": 6.7,
+   "sugars_100g": 0.5,
+   "fiber_100g": 0,
+   "proteins_100g": 10.4,
+   "salt_100g": 16.9,
+   "sodium_100g": 6.8
+  }
+ }
+}
