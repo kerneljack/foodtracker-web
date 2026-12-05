@@ -1,0 +1,20 @@
+# Keep the build context small and free of anything private or generated.
+node_modules
+dist
+test-results
+playwright-report
+data
+.env
+*.db
+*.db-wal
+*.db-shm
+*.pem
+*.key
+.git
+**/*.key
+**/*.pem
+**/*.crt
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/.env

@@ -1,0 +1,18 @@
+# One backup run (scripts/backup.sh). Started by foodtracker-backup.timer.
+#
+# This is a TEMPLATE: @APP_DIR@ is replaced by the folder of your checkout, and @APP_USER@ by the user who OWNS that checkout, when it is
+# installed. The backup runs as that user (who must be in the docker group), not as root: it runs scripts and the Compose file from the
+# checkout, and running them as root would let anyone who can change the checkout run code as root (independent audit 2026-12-01).
+# Do not copy this file by hand; run, from your checkout:
+#
+#   sudo scripts/install-units.sh backup --rsync user@nas:/backups/foodtracker
+[Unit]
+Description=FoodTracker database backup
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=@APP_USER@
+WorkingDirectory=@APP_DIR@
+ExecStart=@APP_DIR@/scripts/backup.sh

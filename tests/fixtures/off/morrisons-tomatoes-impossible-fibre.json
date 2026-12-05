@@ -1,0 +1,23 @@
+{
+ "code": "5000000000009",
+ "status": 1,
+ "product": {
+  "code": "5000000000009",
+  "product_name": "Italian chopped tomatoes",
+  "brands": "Morrisons",
+  "countries_tags": [
+   "en:united-kingdom"
+  ],
+  "nutrition_data_per": "100g",
+  "completeness": 0.8,
+  "nutriments": {
+   "energy-kcal_100g": 20,
+   "fat_100g": 0.1,
+   "carbohydrates_100g": 3.6,
+   "sugars_100g": 3.2,
+   "fiber_100g": 20,
+   "proteins_100g": 1.1,
+   "salt_100g": 0.02
+  }
+ }
+}

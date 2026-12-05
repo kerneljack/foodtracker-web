@@ -1,0 +1,16 @@
+node_modules
+dist
+*.db
+*.db-wal
+*.db-shm
+.env
+*.pem
+*.key
+test-results
+playwright-report
+/data
+.DS_Store
+.scratch
+.claude/settings.local.json
+*.crt
+__pycache__/

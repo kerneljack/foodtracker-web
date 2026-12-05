@@ -1,0 +1,74 @@
+# FoodTracker web on a home server. Values come from .env next to this file (see .env.example).
+#
+#   ./deploy.sh                     build (checked), tag it with the git commit and start it; also after changing .env
+#   docker compose exec app node src/server/cli.ts user add <name>
+# deploy.sh hands the commit tag to Compose itself. Plain `docker compose build` / `up` use IMAGE_TAG from .env ("dev"), which
+# builds and runs an unchecked image instead of the deployed one; `docker compose restart` does not re-read .env.
+services:
+  app:
+    image: foodtracker-web:${IMAGE_TAG:-dev}
+    build:
+      context: .
+      args:
+        BUILD_IMAGE: ${BUILD_IMAGE:-node:24.22.3-trixie@sha256:770709aad57b8fdddbad76e76ce88139b9f8411eff7339bb0d923558498550b4}
+        RUNTIME_IMAGE: ${RUNTIME_IMAGE:-node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4}
+    container_name: foodtracker
+    restart: unless-stopped
+    init: true
+
+    # Hardening: unprivileged, nothing writable but the data volume, no capabilities, no escalation.
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:size=16m,mode=1777,noexec,nosuid
+    mem_limit: ${MEM_LIMIT:-1g}
+    pids_limit: 128
+
+    # Published on the server's LAN address ONLY. (A bare "8443:8443" would listen on every interface.)
+    ports:
+      - "${PI_LAN_IP:?set PI_LAN_IP in .env}:${APP_PORT:-8443}:${APP_PORT:-8443}"
+
+    environment:
+      NODE_ENV: production
+      DATA_DIR: /data
+      PORT: "${APP_PORT:-8443}"
+      TLS_CERT_FILE: /certs/app.crt
+      TLS_KEY_FILE: /certs/app.key
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?set PUBLIC_ORIGIN in .env}
+      TRUSTED_PROXY_IP: ${GATEWAY_IP:?set GATEWAY_IP in .env}
+
+    volumes:
+      - foodtracker-data:/data
+      - ${TLS_CERT_DIR:?set TLS_CERT_DIR in .env}:/certs:ro
+      # No name lookups: the container's resolver points at its own loopback (see the file). The server never needs one.
+      - ./deploy/container-resolv.conf:/etc/resolv.conf:ro
+
+    networks: [foodtracker]
+
+    healthcheck:
+      # The app serves HTTPS with its own certificate, which does not name 127.0.0.1: only liveness is checked here.
+      test: ["CMD", "node", "-e", "require('https').get({host:'127.0.0.1',port:process.env.PORT,path:'/api/health',rejectUnauthorized:false},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  foodtracker-data:
+    name: foodtracker-data
+
+# A network of its own with a fixed bridge name, so scripts/firewall.sh can name it in the DOCKER-USER rules.
+networks:
+  foodtracker:
+    name: foodtracker_net
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-foodtracker

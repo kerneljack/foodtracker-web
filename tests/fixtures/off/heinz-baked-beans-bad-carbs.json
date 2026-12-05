@@ -1,0 +1,24 @@
+{
+ "code": "5000157024886",
+ "status": 1,
+ "product": {
+  "code": "5000157024886",
+  "product_name": "Heinz Baked Beans",
+  "brands": "Heinz",
+  "countries_tags": [
+   "en:united-kingdom"
+  ],
+  "nutrition_data_per": "100g",
+  "completeness": 0.9,
+  "nutriments": {
+   "energy-kcal_100g": 81,
+   "fat_100g": 0.2,
+   "saturated-fat_100g": 0.05,
+   "carbohydrates_100g": 19.33,
+   "sugars_100g": 4.8,
+   "fiber_100g": 3.7,
+   "proteins_100g": 4.7,
+   "salt_100g": 0.6
+  }
+ }
+}
