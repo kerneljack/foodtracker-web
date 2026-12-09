@@ -649,7 +649,12 @@ describe('Dockerfile apt use', () => {
       for (const name of packages) expect(name, `${name} must be pinned as package=version`).toMatch(/^[a-z0-9.+-]+=[^\s=]+$/);
     }
     if (installs.length > 0) expect(code).toContain('rm -rf /var/lib/apt/lists/*');
-    expect(code).not.toMatch(/apt-get (dist-)?upgrade/); // never an open-ended upgrade
+    // one upgrade, of the runtime image only, for Debian's security fixes: it updates packages already there and installs nothing new
+    // (dist-upgrade and full-upgrade can add and remove packages)
+    expect(code).not.toMatch(/apt-get (dist-upgrade|full-upgrade)/);
+    expect(code.match(/apt-get upgrade/g) ?? []).toHaveLength(1);
+    const runtime = code.split(/^FROM /m).find((stage) => / AS runtime\b/.test(stage.split('\n')[0]!)) ?? '';
+    expect(runtime).toMatch(/apt-get update\s+&&\s+DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends\s+&&\s+rm -rf \/var\/lib\/apt\/lists\/\*/);
     expect(code).not.toMatch(/apt-get install[^\n]*\blatest\b/);
   });
 });
