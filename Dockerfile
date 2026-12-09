@@ -77,11 +77,13 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack 
 #   2026-12-02  libzstd1 CVE-2026-124851 (HIGH, information disclosure), fixed in 1.5.7+dfsg-1+deb13u1 (DSA-6657-1); the base image had 1.5.7+dfsg-1.
 #   2026-12-05  libssl3t64 and openssl-provider-legacy CVE-2026-107494 and CVE-2026-124709 (HIGH, denial of service in QUIC), fixed in
 #               3.5.10-1~deb13u1; the base image had 3.5.9-1~deb13u1. (Node uses its own bundled OpenSSL; these system copies are updated anyway.)
+#   2026-12-09  libc6 and libc-bin CVE-2026-136270 (HIGH, OUTPUT_CHARSET not sanitised), fixed in 2.41-12+deb13u6; the base image had 2.41-12+deb13u5.
 # Exactly these versions, nothing else is upgraded, so the build stays repeatable; the packages come from Debian's signed security archive. If the build fails here because that version is no longer
 # offered, the base image has probably caught up or Debian published a newer fix: bump the base image digest (see the top of this file),
 # read the next Trivy report, and delete or update this block. tests/deploy/deploy-files.test.ts requires every apt install to name a version.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libzstd1=1.5.7+dfsg-1+deb13u1 libssl3t64=3.5.10-1~deb13u1 openssl-provider-legacy=3.5.10-1~deb13u1 \
+      libc6=2.41-12+deb13u6 libc-bin=2.41-12+deb13u6 \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
