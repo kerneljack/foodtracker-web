@@ -23,8 +23,8 @@ const isRight = (want: number | number[] | null | undefined, got: number | null)
 const allRight = (photo: string, label: ParsedNutritionLabel) => Object.entries(FIELD_OF).every(([key, field]) => isRight(truth[photo]?.[key], label[field]));
 
 describe('real packet photos (fixtures)', () => {
-  it('has fixtures for all nine packets at four detection sizes, and the seven screenshots at one', () => {
-    expect(fixtures).toHaveLength(43);
+  it('has fixtures for all eleven packet photos at four detection sizes, and the seven screenshots at one', () => {
+    expect(fixtures).toHaveLength(51);
   });
 
   it('NEVER gives a wrong number: every result is either refused or completely right', () => {
@@ -35,7 +35,7 @@ describe('real packet photos (fixtures)', () => {
     }
   });
 
-  it('reads eight of the nine packets completely at the sizes the app uses (1536 and 1920 px)', () => {
+  it('reads ten of the eleven packet photos completely at the sizes the app uses (1536 and 1920 px)', () => {
     for (const side of [1536, 1920]) {
       for (const f of fixtures.filter((x) => x.detectionSide === side)) {
         const { label, how } = parseLabelTable(f.boxes);
@@ -77,9 +77,9 @@ describe('real packet photos (fixtures)', () => {
 
   it('a smaller detection size reads fewer packets but never reads one wrongly (why the app retries at larger sizes)', () => {
     const rightAt = (side: number) => fixtures.filter((f) => f.detectionSide === side && f.photo !== 'cheese' && !f.photo.startsWith('web-') && allRight(f.photo, parseLabelTable(f.boxes).label)).length;
-    expect(rightAt(1536)).toBe(8);
-    expect(rightAt(1920)).toBe(8);
-    expect(rightAt(960)).toBeLessThan(8);
+    expect(rightAt(1536)).toBe(10);
+    expect(rightAt(1920)).toBe(10);
+    expect(rightAt(960)).toBeLessThan(10);
   });
 });
 
