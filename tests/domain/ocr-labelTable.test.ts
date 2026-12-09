@@ -23,8 +23,8 @@ const isRight = (want: number | number[] | null | undefined, got: number | null)
 const allRight = (photo: string, label: ParsedNutritionLabel) => Object.entries(FIELD_OF).every(([key, field]) => isRight(truth[photo]?.[key], label[field]));
 
 describe('real packet photos (fixtures)', () => {
-  it('has fixtures for all eight packets at four detection sizes, and the seven screenshots at one', () => {
-    expect(fixtures).toHaveLength(39);
+  it('has fixtures for all nine packets at four detection sizes, and the seven screenshots at one', () => {
+    expect(fixtures).toHaveLength(43);
   });
 
   it('NEVER gives a wrong number: every result is either refused or completely right', () => {
@@ -35,7 +35,7 @@ describe('real packet photos (fixtures)', () => {
     }
   });
 
-  it('reads seven of the eight packets completely at the sizes the app uses (1536 and 1920 px)', () => {
+  it('reads eight of the nine packets completely at the sizes the app uses (1536 and 1920 px)', () => {
     for (const side of [1536, 1920]) {
       for (const f of fixtures.filter((x) => x.detectionSide === side)) {
         const { label, how } = parseLabelTable(f.boxes);
@@ -77,9 +77,9 @@ describe('real packet photos (fixtures)', () => {
 
   it('a smaller detection size reads fewer packets but never reads one wrongly (why the app retries at larger sizes)', () => {
     const rightAt = (side: number) => fixtures.filter((f) => f.detectionSide === side && f.photo !== 'cheese' && !f.photo.startsWith('web-') && allRight(f.photo, parseLabelTable(f.boxes).label)).length;
-    expect(rightAt(1536)).toBe(7);
-    expect(rightAt(1920)).toBe(7);
-    expect(rightAt(960)).toBeLessThan(7);
+    expect(rightAt(1536)).toBe(8);
+    expect(rightAt(1920)).toBe(8);
+    expect(rightAt(960)).toBeLessThan(8);
   });
 });
 
@@ -151,6 +151,25 @@ describe('parseLabelTable: the rules', () => {
     const withWord: [string, string][] = [['Fat', '3.8g'], ['of which saturates', '2.5g'], ['Carbohydrate', '4.9g'], ['of which sugars', '4.9g'], ['Protein', '4.2g'], ['Salt', '0.12g']];
     const extra = [box('Omega 3', 100, 720, 400, 760), box('Omg', 600, 720, 700, 760)];
     expect(parseLabelTable([...table(withWord), ...extra]).label.fatPer100g).toBe(3.8);
+  });
+
+  it('reads "nil" and "trace" in the amounts column as 0 g, in their row\'s place (a Cheddar label: "Fibre  nil")', () => {
+    const rows: [string, string][] = [['Fat', '33.2g'], ['of which saturates', '21.3g'], ['Carbohydrate', '3.8g'], ['of which sugars', 'trace'], ['Fibre', 'nil'], ['Protein', '24.4g'], ['Salt', '1.6g']];
+    const { label, how } = parseLabelTable([...ENERGY, ...table(rows)]);
+    expect(how).toBe('7 names, 7 amounts, paired by order');
+    expect(label).toEqual({ fatPer100g: 33.2, saturatedFatPer100g: 21.3, carbsPer100g: 3.8, sugarPer100g: 0, fiberPer100g: 0, proteinPer100g: 24.4, saltPer100g: 1.6 });
+    // on their own (no amount in grams anywhere) they are not a column of amounts
+    expect(parseLabelTable(table([['Fat', 'nil'], ['Carbohydrate', 'trace'], ['Protein', 'nil']])).how).toBe('no amounts in grams were found');
+  });
+
+  it('ignores amounts well above the Energy row: the net weight of the packet ("240g") printed above the table is not the first amount', () => {
+    const packet = [box('240ge', 600, 0, 760, 60), box('Extra mature Cheddar', 100, 70, 500, 110)];
+    const { label, how } = parseLabelTable([...packet, ...ENERGY, ...table(STANDARD)]);
+    expect(how).toBe('6 names, 6 amounts, paired by order');
+    expect(label.fatPer100g).toBe(3.8);
+    expect(label.saltPer100g).toBe(0.12);
+    // an amount a row above its name on a curved packet still counts (only "well above" the Energy row is left out)
+    expect(parseLabelTable([...ENERGY, ...table(STANDARD, -55)]).label.fatPer100g).toBe(3.8);
   });
 
   describe('vitamins and minerals (extras)', () => {

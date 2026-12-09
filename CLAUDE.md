@@ -107,7 +107,7 @@ TypeScript is split per layer (`tsconfig.domain.json` has no Node or DOM types, 
 ## Label scanning (`src/client/ocr.ts`, `src/domain/ocr/`, `ocr-models/`)
 
 - Runs entirely in the browser: PaddleOCR PP-OCRv4 models on onnxruntime-web (WebAssembly), served from `/ocr/<runtime version>-<models id>/` by this server (cached for good by the browser), never from a CDN. `vite-ocr-plugin.ts` copies the engine, the models and the character list there. `src/client/download.ts` fetches them with progress and fails clearly when the download stalls.
-- **The table reader pairs nutrient names with amounts by order**, not by row (a curved packet shifts rows), and **refuses rather than guesses**: when the counts differ, too few names are read, or the result contradicts itself. Vitamins and minerals are read only when every row of the table can be paired.
+- **The table reader pairs nutrient names with amounts by order**, not by row (a curved packet shifts rows), and **refuses rather than guesses**: when the counts differ, too few names are read, or the result contradicts itself. "nil" and "trace" in the amounts column count as 0 g; gram amounts well above the Energy row (the net weight printed above the table) are not part of it. Vitamins and minerals are read only when every row of the table can be paired.
 - The fixtures in `tests/fixtures/ocr/` are the recognised text of real packet photos (with `truth.json`); the reader was tuned on them. **Changing the models, the detection sizes or the image resizing changes the results**: re-run the fixtures (and real photos) after any such change. `tests/deploy/ocr-models.test.ts` pins the model files.
 - The form is filled only where the scan found a value; every number is shown for review.
 

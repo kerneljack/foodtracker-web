@@ -110,6 +110,10 @@ function gramsOf(text: string): number | null {
   return m && (m[2] as string).toLowerCase() === 'g' ? Number((m[1] as string).replace(/[Oo]/g, '0').replace(',', '.')) : null;
 }
 
+/** "nil" (none) and "trace" (too little to measure) are how UK labels print a zero ("Fibre  nil"). They take their row's place in the column like any
+ *  amount, as 0 g; without them every amount below would be paired with the wrong name. */
+const isZeroWord = (text: string) => /^(nil|trace)$/i.test(text.trim());
+
 /** A bare number with no unit ("15.5", "<0.1"): only meaningful when the row names carry the unit ("Fat (g)"). */
 function bareNumberOf(text: string): number | null {
   const m = /^[<\u2264]?(\d+(?:[.,]\d+)?)$/.exec(squash(text));
@@ -216,11 +220,15 @@ export function parseLabelTable(boxes: readonly OcrBox[]): TableResult {
   // 1. where the Energy row is (it heads the table: a round "100g" above it is a column header, not an amount)
   const energyY = spots.filter((b) => roleOf(b.text, null) === 'energy').reduce((least, b) => Math.min(least, b.cy), Infinity);
 
-  // 2. the amounts in grams. A round "100g" above the Energy row heads the column; it is not a value.
+  // 2. the amounts in grams. A round "100g" above the Energy row heads the column; it is not a value. Nothing well above the Energy row is an
+  //    amount of the table either: that is the rest of the packet ("240g" net weight printed above the table). "Well above" leaves two rows
+  //    of room, for the value column of a curved packet drifting up against its names.
+  const energyHeight = spots.filter((b) => roleOf(b.text, null) === 'energy').reduce((h, b) => Math.max(h, b.y1 - b.y0), 0);
+  const aboveTable = (box: Spot) => energyY < Infinity && box.cy < energyY - 2 * Math.max(energyHeight, 20);
   let amounts: Amount[] = [];
   for (const box of spots) {
     const value = gramsOf(box.text);
-    if (value === null) continue;
+    if (value === null || aboveTable(box)) continue;
     if (COLUMN_HEADERS.has(value) && isColumnHeader(box.text) && box.cy < energyY - 10) continue;
     amounts.push({ ...box, value });
   }
@@ -235,6 +243,8 @@ export function parseLabelTable(boxes: readonly OcrBox[]): TableResult {
     bare = amounts.length > 0;
   }
   if (amounts.length === 0) return refuse('no amounts in grams were found');
+  // "nil" and "trace" join the amounts as 0 (only beside real amounts: on their own they are not a column)
+  for (const box of spots) if (isZeroWord(box.text) && !aboveTable(box)) amounts.push({ ...box, value: 0 });
 
   // 3. the per-100g column is the left-most column of amounts (UK labels list per 100g first)
   amounts.sort((a, b) => a.cx - b.cx);
